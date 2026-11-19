@@ -215,7 +215,7 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_one_agent(const Agent a
     DEBUG_ASSERT(cost >= 0.0);
 
     // Ignore if the target is unreachable or the penalty is 0.
-    if (h_to_target_[a][nt.n] == TIME_MAX || is_le(cost, 0.0))
+    if (h_to_target_[a][nt.n.n] == TIME_MAX || is_le(cost, 0.0))
     {
         return;
     }
@@ -339,7 +339,7 @@ void SharedTimeIntervalAStarPricer::add_edgetime_penalty_one_agent(const Agent a
     DEBUG_ASSERT(cost >= 0.0);
 
     // Ignore if the target is unreachable or the penalty is 0.
-    if (h_to_target_[a][et.n] == TIME_MAX || is_le(cost, 0.0))
+    if (h_to_target_[a][et.n.n] == TIME_MAX || is_le(cost, 0.0))
     {
         return;
     }
@@ -447,7 +447,7 @@ void SharedTimeIntervalAStarPricer::add_once_off_penalty_all_except_one_agent(co
 
     // Ignore if the target is unreachable or the penalty is 0.
     DEBUG_ASSERT(a >= 0);
-    if (h_to_target_[a][nt.n] == TIME_MAX || is_le(cost, 0.0))
+    if (h_to_target_[a][nt.n.n] == TIME_MAX || is_le(cost, 0.0))
     {
         return;
     }
@@ -560,7 +560,7 @@ void SharedTimeIntervalAStarPricer::add_once_off_penalty_one_agent(const Agent a
     DEBUG_ASSERT(cost >= 0.0);
 
     // Ignore if the target is unreachable or the penalty is 0.
-    if (h_to_target_[a][nt.n] == TIME_MAX || is_le(cost, 0.0))
+    if (h_to_target_[a][nt.n.n] == TIME_MAX || is_le(cost, 0.0))
     {
         return;
     }

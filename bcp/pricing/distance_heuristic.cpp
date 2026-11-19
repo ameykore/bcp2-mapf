@@ -27,7 +27,7 @@ void DistanceHeuristic::generate_start(const Node n, Time* h) const
     ZoneScopedC(TRACY_COLOUR);
 
     const Time g = 0;
-    h[n] = g;
+    h[n.n] = g;
     open_.push(HeuristicPriorityQueueItem{g, n});
 }
 
@@ -35,32 +35,90 @@ void DistanceHeuristic::generate(const Node current, const Node next, Time* h) c
 {
     ZoneScopedC(TRACY_COLOUR);
 
-    const auto g = h[current] + 1;
-    if (g < h[next])
+    const auto g = h[current.n] + 1;
+    if (g < h[next.n])
     {
-        h[next] = g;
+        h[next.n] = g;
         open_.push(HeuristicPriorityQueueItem{g, next});
     }
 }
 
-void DistanceHeuristic::generate_neighbours(const Node current, Time* h, const Map& map) const
+void DistanceHeuristic::generate_neighbours(
+    const Node current, Time* h, const Map& map) const
 {
     ZoneScopedC(TRACY_COLOUR);
 
-    // Expand in four directions.
-    if (const auto next = map.get_north(current); map[next])
+    // Flat translations.
+    if (const Node next = map.get_destination(current, Direction::NORTH);
+        next.n >= 0 && next.n < map.size() && map[next])
     {
         generate(current, next, h);
     }
-    if (const auto next = map.get_south(current); map[next])
+
+    if (const Node next = map.get_destination(current, Direction::SOUTH);
+        next.n >= 0 && next.n < map.size() && map[next])
     {
         generate(current, next, h);
     }
-    if (const auto next = map.get_west(current); map[next])
+
+    if (const Node next = map.get_destination(current, Direction::WEST);
+        next.n >= 0 && next.n < map.size() && map[next])
     {
         generate(current, next, h);
     }
-    if (const auto next = map.get_east(current); map[next])
+
+    if (const Node next = map.get_destination(current, Direction::EAST);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    // Upward translations.
+    if (const Node next = map.get_destination(current, Direction::NORTH_UP);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    if (const Node next = map.get_destination(current, Direction::SOUTH_UP);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    if (const Node next = map.get_destination(current, Direction::WEST_UP);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    if (const Node next = map.get_destination(current, Direction::EAST_UP);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    // Downward translations.
+    if (const Node next = map.get_destination(current, Direction::NORTH_DOWN);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    if (const Node next = map.get_destination(current, Direction::SOUTH_DOWN);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    if (const Node next = map.get_destination(current, Direction::WEST_DOWN);
+        next.n >= 0 && next.n < map.size() && map[next])
+    {
+        generate(current, next, h);
+    }
+
+    if (const Node next = map.get_destination(current, Direction::EAST_DOWN);
+        next.n >= 0 && next.n < map.size() && map[next])
     {
         generate(current, next, h);
     }

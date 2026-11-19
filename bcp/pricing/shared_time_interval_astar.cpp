@@ -306,7 +306,12 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
 
     // Calculate the distance to the next waypoint.
     const auto next_waypoint_index = towards_end ? 0 : next_waypoint_index_;
-    const auto h_to_waypoint = h_to_waypoint_[next_n];
+    const auto h_to_waypoint = h_to_waypoint_[next_n.n];
+    if (h_to_waypoint == TIME_MAX)
+    {
+        return;
+    }
+
     DEBUG_ASSERT(0 <= h_to_waypoint && h_to_waypoint < TIME_MAX);
     const auto waypoint_t = waypoint_time_;
 
@@ -625,7 +630,7 @@ void SharedTimeIntervalAStar::generate_waypoint(Label<feasible>* current)
 
     // Calculate the distance to the next waypoint and target.
     const auto next_waypoint_index = towards_end ? 0 : next_waypoint_index_;
-    DEBUG_ASSERT(h_to_waypoint_[next_n] == 0);
+    DEBUG_ASSERT(h_to_waypoint_[next_n.n] == 0);
     const auto waypoint_t = waypoint_time_;
 
     // Calculate the distance to the target.
@@ -1654,7 +1659,11 @@ Cost SharedTimeIntervalAStar::solve(const Agent a, Vector<NodeTime>& waypoints,
         h_waypoint_to_target_.back() = 0;
         for (Size64 w = waypoints.size() - 2; w >= 0; --w)
         {
-            const auto h = distance_heuristic_.get_h(waypoints[w + 1].n)[waypoints[w].n];
+            const auto h = distance_heuristic_.get_h(waypoints[w + 1].n)[waypoints[w].n.n];
+            if (h == TIME_MAX)
+            {
+                goto FINISHED;
+            }
             const auto time_diff = waypoints[w + 1].t - waypoints[w].t;
             if (w != waypoints.size() - 2 && time_diff < h)
             {
