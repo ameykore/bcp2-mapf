@@ -77,7 +77,7 @@ void SharedIntervals::add_end_penalty(const Time earliest, const Time latest, co
 
     // Sum the penality.
     DEBUG_ASSERT(is_gt(cost, 0.0));
-    insert_interval(-1, static_cast<Direction>(4), earliest, latest, cost);
+    insert_interval(Node{-1, 0}, Direction::WAIT, earliest, latest, cost);
 }
 
 void SharedIntervals::finalise()
@@ -160,7 +160,7 @@ Interval* SharedIntervals::duplicate_edge_intervals(const Node n, const Directio
 
 Interval* SharedIntervals::duplicate_end_intervals()
 {
-    return duplicate_edge_intervals(-1, static_cast<Direction>(4));
+    return duplicate_edge_intervals(Node{-1, 0}, Direction::WAIT);
 }
 
 void SharedIntervals::insert_interval(const Node n, const Direction d, const Time start,
@@ -169,11 +169,11 @@ void SharedIntervals::insert_interval(const Node n, const Direction d, const Tim
     ZoneScopedC(TRACY_COLOUR);
 
     // Check.
-    DEBUG_ASSERT(n == -1 || map_[n]);
+    DEBUG_ASSERT(n.n == -1 || map_[n]);
     DEBUG_ASSERT(0 <= start && start < end);
     DEBUG_ASSERT(end <= TIME_MAX);
-    DEBUG_ASSERT(n >= 0 || d == 4);
-    DEBUG_ASSERT(n * 5 + d >= -1);
+    DEBUG_ASSERT(n.n >= 0 || d == 4);
+    DEBUG_ASSERT(n.n * 5 + d >= -1);
 
     // Duplicate the intervals on the edge for the agent if the intervals are shared.
     const auto intervals = duplicate_edge_intervals(n, d);
@@ -254,25 +254,41 @@ void SharedIntervals::insert_interval(const Node n, const Direction d, const Tim
 #endif
 
     // Insert wait bypass intervals.
-    if (n >= 0 && d == Direction::WAIT && cost != 0.0 && end < TIME_MAX && created_interval)
+    if (n.n >= 0 && d == Direction::WAIT && cost != 0.0 && end < TIME_MAX && created_interval)
     {
         ZoneScopedNC("Creating wait bypass intervals", TRACY_COLOUR);
 
-        if (const auto from_n = map_.get_north(n); map_[from_n])
+        // if (const auto from_n = map_.get_north(n); map_[from_n])
+        // {
+        //     insert_consecutive_intervals(from_n, Direction::SOUTH, std::max(start - 1, 0), end);
+        // }
+        // if (const auto from_n = map_.get_south(n); map_[from_n])
+        // {
+        //     insert_consecutive_intervals(from_n, Direction::NORTH, std::max(start - 1, 0), end);
+        // }
+        // if (const auto from_n = map_.get_west(n); map_[from_n])
+        // {
+        //     insert_consecutive_intervals(from_n, Direction::EAST, std::max(start - 1, 0), end);
+        // }
+        // if (const auto from_n = map_.get_east(n); map_[from_n])
+        // {
+        //     insert_consecutive_intervals(from_n, Direction::WEST, std::max(start - 1, 0), end);
+        // }
+
+         for (const Direction direction : ROBOT_ACTIONS)
         {
-            insert_consecutive_intervals(from_n, Direction::SOUTH, std::max(start - 1, 0), end);
-        }
-        if (const auto from_n = map_.get_south(n); map_[from_n])
-        {
-            insert_consecutive_intervals(from_n, Direction::NORTH, std::max(start - 1, 0), end);
-        }
-        if (const auto from_n = map_.get_west(n); map_[from_n])
-        {
-            insert_consecutive_intervals(from_n, Direction::EAST, std::max(start - 1, 0), end);
-        }
-        if (const auto from_n = map_.get_east(n); map_[from_n])
-        {
-            insert_consecutive_intervals(from_n, Direction::WEST, std::max(start - 1, 0), end);
+            if (direction == Direction::WAIT)
+            {
+                continue;
+            }
+
+            const Node from_n = map_.get_destination(n, direction);
+            if (from_n.n >= 0 && from_n.n < map_.size() && map_[from_n])
+            {
+                const Direction incoming = map_.get_direction(from_n, n);
+                insert_consecutive_intervals(
+                    from_n, incoming, std::max(start - 1, 0), end);
+            }
         }
     }
 }
@@ -283,11 +299,11 @@ void SharedIntervals::insert_consecutive_intervals(const Node n, const Direction
     ZoneScopedC(TRACY_COLOUR);
 
     // Check.
-    DEBUG_ASSERT(n == -1 || map_[n]);
+    DEBUG_ASSERT(n.n == -1 || map_[n]);
     DEBUG_ASSERT(0 <= start && start < end);
     DEBUG_ASSERT(end < TIME_MAX);
-    DEBUG_ASSERT(n >= 0 || d == 4);
-    DEBUG_ASSERT(n * 5 + d >= -1);
+    DEBUG_ASSERT(n.n >= 0 || d == 4);
+    DEBUG_ASSERT(n.n * 5 + d >= -1);
 
     // Duplicate the intervals on the edge for the agent if the intervals are shared.
     const auto intervals = duplicate_edge_intervals(n, d);
@@ -387,15 +403,15 @@ void SharedIntervals::print() const
             "End",
             "Penalty",
             "Shared");
-    for (Node n = -1; n < map_.size(); ++n)
-        for (Size64 d = (n < 0 ? 4 : 0); d <= Direction::WAIT; ++d)
-            if (n == -1 || (map_[n] && map_[map_.get_destination(n, static_cast<Direction>(d))]))
+    for (Node n = -1; n.n < map_.size(); ++n.n)
+        for (Size64 d = (n.n < 0 ? 4 : 0); d <= Direction::WAIT; ++d)
+            if (n.n == -1 || (map_[n] && map_[map_.get_destination(n, static_cast<Direction>(d))]))
             {
                 auto interval = get_intervals(n, static_cast<Direction>(d));
                 if (interval && (interval->next || interval->cost != 0.0))
                 {
                     const auto dest =
-                        n >= 0 ? map_.get_destination(n, static_cast<Direction>(d)) : -1;
+                        n.n >= 0 ? map_.get_destination(n, static_cast<Direction>(d)) : -1;
 
                     Bool is_shared = true;
                     if (auto it = interval_set_.find(Edge{n, static_cast<Direction>(d)});

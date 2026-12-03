@@ -15,16 +15,6 @@ Author: Edward Lam <ed@ed-lam.com>
 
 #define TRACY_COLOUR tracy::Color::ColorType::DodgerBlue
 
-static Direction NODETIME_DIRECTIONS[] = {
-    Direction::NORTH,      Direction::SOUTH,
-    Direction::WEST,       Direction::EAST,
-    Direction::NORTH_UP,   Direction::SOUTH_UP,
-    Direction::WEST_UP,    Direction::EAST_UP,
-    Direction::NORTH_DOWN, Direction::SOUTH_DOWN,
-    Direction::WEST_DOWN,  Direction::EAST_DOWN,
-    Direction::ROTATE,     Direction::WAIT
-};
-
 SharedTimeIntervalAStarPricer::SharedTimeIntervalAStarPricer(const Instance& instance,
                                                              Problem& problem) :
     map_(instance.map),
@@ -125,7 +115,7 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_all_agents(const NodeTi
         // {
         //     intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
         // }
-        for (const Direction direction : NODETIME_DIRECTIONS)
+        for (const Direction direction : ROBOT_ACTIONS)
         {
             const Node to_n = map_.get_destination(nt.n, direction);
             if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])
@@ -161,27 +151,35 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_all_except_one_agent(co
     }
 
     // Clone the intervals at the edges that will be modified for the excluded
-    // agent.
+    // agent. WHYYYY
     {
         auto& intervals = copy_intervals_set(a);
-        if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+        // if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+        // {
+        //     intervals.duplicate_edge_intervals(nt.n, Direction::NORTH);
+        // }
+        // if (const auto to_n = map_.get_south(nt.n); map_[to_n])
+        // {
+        //     intervals.duplicate_edge_intervals(nt.n, Direction::SOUTH);
+        // }
+        // if (const auto to_n = map_.get_west(nt.n); map_[to_n])
+        // {
+        //     intervals.duplicate_edge_intervals(nt.n, Direction::WEST);
+        // }
+        // if (const auto to_n = map_.get_east(nt.n); map_[to_n])
+        // {
+        //     intervals.duplicate_edge_intervals(nt.n, Direction::EAST);
+        // }
+        // {
+        //     intervals.duplicate_edge_intervals(nt.n, Direction::WAIT);
+        // }
+        for (const Direction direction : ROBOT_ACTIONS)
         {
-            intervals.duplicate_edge_intervals(nt.n, Direction::NORTH);
-        }
-        if (const auto to_n = map_.get_south(nt.n); map_[to_n])
-        {
-            intervals.duplicate_edge_intervals(nt.n, Direction::SOUTH);
-        }
-        if (const auto to_n = map_.get_west(nt.n); map_[to_n])
-        {
-            intervals.duplicate_edge_intervals(nt.n, Direction::WEST);
-        }
-        if (const auto to_n = map_.get_east(nt.n); map_[to_n])
-        {
-            intervals.duplicate_edge_intervals(nt.n, Direction::EAST);
-        }
-        {
-            intervals.duplicate_edge_intervals(nt.n, Direction::WAIT);
+            const Node to_n = map_.get_destination(nt.n, direction);
+            if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])
+            {
+                intervals.duplicate_edge_intervals(nt.n, direction);
+            }
         }
     }
 
@@ -209,7 +207,7 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_all_except_one_agent(co
             // {
             //     intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
             // }
-            for (const Direction direction : NODETIME_DIRECTIONS)
+            for (const Direction direction : ROBOT_ACTIONS)
             {
                 const Node to_n = map_.get_destination(nt.n, direction);
                 if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])
@@ -267,7 +265,7 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_one_agent(const Agent a
     // {
     //     intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
     // }
-    for (const Direction direction : NODETIME_DIRECTIONS)
+    for (const Direction direction : ROBOT_ACTIONS)
     {
         const Node to_n = map_.get_destination(nt.n, direction);
         if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])

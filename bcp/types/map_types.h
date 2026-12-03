@@ -161,6 +161,16 @@ enum Direction : UInt8
     EAST_DOWN = 14
 };
 
+inline Direction ROBOT_ACTIONS[] = {
+    Direction::NORTH,      Direction::SOUTH,
+    Direction::WEST,       Direction::EAST,
+    Direction::NORTH_UP,   Direction::SOUTH_UP,
+    Direction::WEST_UP,    Direction::EAST_UP,
+    Direction::NORTH_DOWN, Direction::SOUTH_DOWN,
+    Direction::WEST_DOWN,  Direction::EAST_DOWN,
+    Direction::ROTATE,     Direction::WAIT
+};
+
 struct Edge
 {
     Node n;
