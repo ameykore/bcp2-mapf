@@ -15,6 +15,16 @@ Author: Edward Lam <ed@ed-lam.com>
 
 #define TRACY_COLOUR tracy::Color::ColorType::DodgerBlue
 
+static Direction NODETIME_DIRECTIONS[] = {
+    Direction::NORTH,      Direction::SOUTH,
+    Direction::WEST,       Direction::EAST,
+    Direction::NORTH_UP,   Direction::SOUTH_UP,
+    Direction::WEST_UP,    Direction::EAST_UP,
+    Direction::NORTH_DOWN, Direction::SOUTH_DOWN,
+    Direction::WEST_DOWN,  Direction::EAST_DOWN,
+    Direction::ROTATE,     Direction::WAIT
+};
+
 SharedTimeIntervalAStarPricer::SharedTimeIntervalAStarPricer(const Instance& instance,
                                                              Problem& problem) :
     map_(instance.map),
@@ -95,25 +105,33 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_all_agents(const NodeTi
     // Add the penalty to the intervals of all agents.
     for (auto [agent, intervals] : all_intervals_sets())
     {
-        // Add the penalty to the five outgoing directions.
-        if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+        // // Add the penalty to the five outgoing directions.
+        // if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+        // {
+        //     intervals.add_penalty(nt.n, Direction::NORTH, nt.t, nt.t + 1, cost);
+        // }
+        // if (const auto to_n = map_.get_south(nt.n); map_[to_n])
+        // {
+        //     intervals.add_penalty(nt.n, Direction::SOUTH, nt.t, nt.t + 1, cost);
+        // }
+        // if (const auto to_n = map_.get_west(nt.n); map_[to_n])
+        // {
+        //     intervals.add_penalty(nt.n, Direction::WEST, nt.t, nt.t + 1, cost);
+        // }
+        // if (const auto to_n = map_.get_east(nt.n); map_[to_n])
+        // {
+        //     intervals.add_penalty(nt.n, Direction::EAST, nt.t, nt.t + 1, cost);
+        // }
+        // {
+        //     intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
+        // }
+        for (const Direction direction : NODETIME_DIRECTIONS)
         {
-            intervals.add_penalty(nt.n, Direction::NORTH, nt.t, nt.t + 1, cost);
-        }
-        if (const auto to_n = map_.get_south(nt.n); map_[to_n])
-        {
-            intervals.add_penalty(nt.n, Direction::SOUTH, nt.t, nt.t + 1, cost);
-        }
-        if (const auto to_n = map_.get_west(nt.n); map_[to_n])
-        {
-            intervals.add_penalty(nt.n, Direction::WEST, nt.t, nt.t + 1, cost);
-        }
-        if (const auto to_n = map_.get_east(nt.n); map_[to_n])
-        {
-            intervals.add_penalty(nt.n, Direction::EAST, nt.t, nt.t + 1, cost);
-        }
-        {
-            intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
+            const Node to_n = map_.get_destination(nt.n, direction);
+            if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])
+            {
+                intervals.add_penalty(nt.n, direction, nt.t, nt.t + 1, cost);
+            }
         }
     }
 
@@ -171,25 +189,33 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_all_except_one_agent(co
     for (auto [agent, intervals] : all_intervals_sets())
         if (agent != a)
         {
-            // Add the penalty to the five outgoing directions.
-            if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+            // // Add the penalty to the five outgoing directions.
+            // if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+            // {
+            //     intervals.add_penalty(nt.n, Direction::NORTH, nt.t, nt.t + 1, cost);
+            // }
+            // if (const auto to_n = map_.get_south(nt.n); map_[to_n])
+            // {
+            //     intervals.add_penalty(nt.n, Direction::SOUTH, nt.t, nt.t + 1, cost);
+            // }
+            // if (const auto to_n = map_.get_west(nt.n); map_[to_n])
+            // {
+            //     intervals.add_penalty(nt.n, Direction::WEST, nt.t, nt.t + 1, cost);
+            // }
+            // if (const auto to_n = map_.get_east(nt.n); map_[to_n])
+            // {
+            //     intervals.add_penalty(nt.n, Direction::EAST, nt.t, nt.t + 1, cost);
+            // }
+            // {
+            //     intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
+            // }
+            for (const Direction direction : NODETIME_DIRECTIONS)
             {
-                intervals.add_penalty(nt.n, Direction::NORTH, nt.t, nt.t + 1, cost);
-            }
-            if (const auto to_n = map_.get_south(nt.n); map_[to_n])
-            {
-                intervals.add_penalty(nt.n, Direction::SOUTH, nt.t, nt.t + 1, cost);
-            }
-            if (const auto to_n = map_.get_west(nt.n); map_[to_n])
-            {
-                intervals.add_penalty(nt.n, Direction::WEST, nt.t, nt.t + 1, cost);
-            }
-            if (const auto to_n = map_.get_east(nt.n); map_[to_n])
-            {
-                intervals.add_penalty(nt.n, Direction::EAST, nt.t, nt.t + 1, cost);
-            }
-            {
-                intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
+                const Node to_n = map_.get_destination(nt.n, direction);
+                if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])
+                {
+                    intervals.add_penalty(nt.n, direction, nt.t, nt.t + 1, cost);
+                }
             }
         }
 
@@ -222,24 +248,32 @@ void SharedTimeIntervalAStarPricer::add_nodetime_penalty_one_agent(const Agent a
 
     // Add the penalty to the five outgoing directions.
     auto& intervals = copy_intervals_set(a);
-    if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+    // if (const auto to_n = map_.get_north(nt.n); map_[to_n])
+    // {
+    //     intervals.add_penalty(nt.n, Direction::NORTH, nt.t, nt.t + 1, cost);
+    // }
+    // if (const auto to_n = map_.get_south(nt.n); map_[to_n])
+    // {
+    //     intervals.add_penalty(nt.n, Direction::SOUTH, nt.t, nt.t + 1, cost);
+    // }
+    // if (const auto to_n = map_.get_west(nt.n); map_[to_n])
+    // {
+    //     intervals.add_penalty(nt.n, Direction::WEST, nt.t, nt.t + 1, cost);
+    // }
+    // if (const auto to_n = map_.get_east(nt.n); map_[to_n])
+    // {
+    //     intervals.add_penalty(nt.n, Direction::EAST, nt.t, nt.t + 1, cost);
+    // }
+    // {
+    //     intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
+    // }
+    for (const Direction direction : NODETIME_DIRECTIONS)
     {
-        intervals.add_penalty(nt.n, Direction::NORTH, nt.t, nt.t + 1, cost);
-    }
-    if (const auto to_n = map_.get_south(nt.n); map_[to_n])
-    {
-        intervals.add_penalty(nt.n, Direction::SOUTH, nt.t, nt.t + 1, cost);
-    }
-    if (const auto to_n = map_.get_west(nt.n); map_[to_n])
-    {
-        intervals.add_penalty(nt.n, Direction::WEST, nt.t, nt.t + 1, cost);
-    }
-    if (const auto to_n = map_.get_east(nt.n); map_[to_n])
-    {
-        intervals.add_penalty(nt.n, Direction::EAST, nt.t, nt.t + 1, cost);
-    }
-    {
-        intervals.add_penalty(nt.n, Direction::WAIT, nt.t, nt.t + 1, cost);
+        const Node to_n = map_.get_destination(nt.n, direction);
+        if (to_n.n >= 0 && to_n.n < map_.size() && map_[to_n])
+        {
+            intervals.add_penalty(nt.n, direction, nt.t, nt.t + 1, cost);
+        }
     }
 
     // Add the penalty when going to the end if applicable.

@@ -189,8 +189,8 @@ void RectangleCliqueConflictSeparator::separate()
                         {
                             // Found the start coordinates of a rectangle if the exploration has
                             // progressed beyond the initial nodetime conflict.
-                            const auto [a1_x, a1_y] = map.get_xy(a1_node->nt.n);
-                            const auto [a2_x, a2_y] = map.get_xy(a2_node->nt.n);
+                            const auto [a1_x, a1_y] = map.get_xy(a1_node->nt.n.n);
+                            const auto [a2_x, a2_y] = map.get_xy(a2_node->nt.n.n);
                             const auto x =
                                 x_d == WEST ? std::max(a1_x, a2_x) : std::min(a1_x, a2_x);
                             const auto y =

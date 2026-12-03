@@ -137,6 +137,10 @@ void SharedTimeIntervalAStar::generate_start()
     // Calculate the distance to the next waypoint.
     constexpr Size64 next_waypoint_index = 0;
     const auto h_to_waypoint = h_to_waypoint_[next_n];
+    if (h_to_waypoint == TIME_MAX)
+    {
+        return;
+    }
     DEBUG_ASSERT(0 <= h_to_waypoint && h_to_waypoint < TIME_MAX);
     const auto waypoint_t = waypoint_time_;
     const auto h_to_waypoint_time = std::max(h_to_waypoint, waypoint_t - next_t);
