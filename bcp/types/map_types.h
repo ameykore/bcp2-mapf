@@ -47,6 +47,27 @@ static_assert(std::is_trivially_default_constructible_v<XY>);
 static_assert(std::is_trivially_destructible_v<XY>);
 static_assert(std::has_unique_object_representations_v<XY>);
 
+struct XYZ
+{
+    Position x;
+    Position y;
+    Position z;
+
+    constexpr XYZ() noexcept = default;
+    constexpr XYZ(const Position x, const Position y, const Position z) noexcept :
+        x(x),
+        y(y),
+        z(z)
+    {
+    }
+};
+static_assert(sizeof(Position) == 2);
+static_assert(sizeof(XYZ) == 6);
+static_assert(std::is_trivial_v<XYZ>);
+static_assert(std::is_trivially_default_constructible_v<XYZ>);
+static_assert(std::is_trivially_destructible_v<XYZ>);
+static_assert(std::has_unique_object_representations_v<XYZ>);
+
 struct XYT
 {
     Position x;

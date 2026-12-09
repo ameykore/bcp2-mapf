@@ -42,7 +42,7 @@ set(SOURCE_FILES
     bcp/constraints/multi_agent_two_edge_conflict.cpp
     bcp/constraints/nodetime_conflict.cpp
     bcp/constraints/pseudo_corridor_conflict.cpp
-    bcp/constraints/rectangle_clique_conflict.cpp
+    #bcp/constraints/rectangle_clique_conflict.cpp
     bcp/constraints/rectangle_knapsack_conflict.cpp
     bcp/constraints/target_conflict.cpp
     bcp/constraints/two_edge_conflict.cpp

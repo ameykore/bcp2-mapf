@@ -31,6 +31,10 @@ class Map3D : public Map {
         {
             return n / (width() * height());
         }
+        inline XYZ get_xyz(const Int32 n) const
+        {
+            return {get_x(n), get_y(n), get_z(n)};
+        }
         inline Int32 climb_up(const Int32 n) const
         {
             return n + static_cast<Int32>(width()) * height();

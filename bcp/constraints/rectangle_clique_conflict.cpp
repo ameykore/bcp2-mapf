@@ -189,14 +189,14 @@ void RectangleCliqueConflictSeparator::separate()
                         {
                             // Found the start coordinates of a rectangle if the exploration has
                             // progressed beyond the initial nodetime conflict.
-                            const auto [a1_x, a1_y] = map.get_xy(a1_node->nt.n.n);
-                            const auto [a2_x, a2_y] = map.get_xy(a2_node->nt.n.n);
+                            const auto [a1_x, a1_y, a1_z] = map.get_xyz(a1_node->nt.n.n);
+                            const auto [a2_x, a2_y, a2_z] = map.get_xyz(a2_node->nt.n.n);
                             const auto x =
                                 x_d == WEST ? std::max(a1_x, a2_x) : std::min(a1_x, a2_x);
                             const auto y =
                                 y_d == NORTH ? std::max(a1_y, a2_y) : std::min(a1_y, a2_y);
                             const auto t = a1_node->nt.t - std::abs(a1_x - x) - std::abs(a1_y - y);
-                            rect_starts.emplace(map.get_n(x, y), t);
+                            rect_starts.emplace(map.get_n(x, y, a1_z), t);
                             DEBUGLN("Found rectangle start ({},{},{}) induced by {} of agent {} "
                                     "and {} of agent {}",
                                     x,
@@ -248,14 +248,14 @@ void RectangleCliqueConflictSeparator::separate()
                         {
                             // Found the end coordinates of a rectangle if the exploration has
                             // progressed beyond the initial nodetime conflict.
-                            const auto [a1_x, a1_y] = map.get_xy(a1_node->nt.n);
-                            const auto [a2_x, a2_y] = map.get_xy(a2_node->nt.n);
+                            const auto [a1_x, a1_y, a1_z] = map.get_xyz(a1_node->nt.n.n);
+                            const auto [a2_x, a2_y, a2_z] = map.get_xyz(a2_node->nt.n.n);
                             const auto x =
                                 x_d == WEST ? std::min(a1_x, a2_x) : std::max(a1_x, a2_x);
                             const auto y =
                                 y_d == NORTH ? std::min(a1_y, a2_y) : std::max(a1_y, a2_y);
                             const auto t = a1_node->nt.t + std::abs(a1_x - x) + std::abs(a1_y - y);
-                            rect_ends.emplace(map.get_n(x, y), t);
+                            rect_ends.emplace(map.get_n(x, y, a1_z), t);
                             DEBUGLN("Found rectangle end ({},{},{}) induced by {} of agent {} and "
                                     "{} of agent {}",
                                     x,
@@ -273,8 +273,8 @@ void RectangleCliqueConflictSeparator::separate()
                         for (const auto rect_end : rect_ends)
                         {
                             // Stop if the rectangle does not have any width or height.
-                            const auto rect_start_xy = map.get_xy(rect_start.n);
-                            const auto rect_end_xy = map.get_xy(rect_end.n);
+                            const auto rect_start_xy = map.get_xy(rect_start.n.n);
+                            const auto rect_end_xy = map.get_xy(rect_end.n.n);
                             if (std::abs(rect_start_xy.x - rect_end_xy.x) <= 1 ||
                                 std::abs(rect_start_xy.y - rect_end_xy.y) <= 1)
                             {
