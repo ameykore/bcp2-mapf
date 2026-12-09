@@ -61,8 +61,8 @@ class Problem
                   ExitEntryConflictSeparator, PseudoCorridorConflictSeparator,
 #ifdef USE_RECTANGLE_CLIQUE_CUTS
                   RectangleCliqueConflictSeparator,
-#else
-                  RectangleKnapsackConflictSeparator,
+// #else
+//                   RectangleKnapsackConflictSeparator,
 #endif
                   TargetConflictSeparator, TwoEdgeConflictSeparator
                   // MultiAgentExitEntryConflictSeparator,
