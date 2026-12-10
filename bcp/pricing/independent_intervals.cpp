@@ -76,7 +76,7 @@ void IndependentIntervals::add_end_penalty(const Time earliest, const Time lates
 
     // Sum the penality.
     DEBUG_ASSERT(is_gt(cost, 0.0));
-    insert_interval(-1, static_cast<Direction>(4), earliest, latest, cost);
+    insert_interval(Node{-1, 0}, static_cast<Direction>(4), earliest, latest, cost);
 }
 
 void IndependentIntervals::finalise()
@@ -122,7 +122,7 @@ void IndependentIntervals::insert_interval(const Node n, const Direction d, cons
     ZoneScopedC(TRACY_COLOUR);
 
     // Check.
-    DEBUG_ASSERT(n == -1 || map_[n]);
+    DEBUG_ASSERT(n.n == -1 || map_[n]);
     DEBUG_ASSERT(0 <= start && start < end);
     DEBUG_ASSERT(end <= TIME_MAX);
 
@@ -130,8 +130,8 @@ void IndependentIntervals::insert_interval(const Node n, const Direction d, cons
     Bool created_interval = false;
 
     // Get the list of intervals at node n going in direction d.
-    DEBUG_ASSERT(n >= 0 || d == 4);
-    DEBUG_ASSERT(n * 5 + d >= -1);
+    DEBUG_ASSERT(n.n >= 0 || d == 4);
+    // DEBUG_ASSERT(n * 5 + d >= -1);
     auto& intervals = interval_set_[Edge{n, d}];
 
     // Create the default interval if empty.
@@ -221,7 +221,7 @@ void IndependentIntervals::insert_interval(const Node n, const Direction d, cons
 #endif
 
     // Insert wait bypass intervals.
-    if (n >= 0 && d == Direction::WAIT && cost != 0.0 && end < TIME_MAX && created_interval)
+    if (n.n >= 0 && d == Direction::WAIT && cost != 0.0 && end < TIME_MAX && created_interval)
     {
         ZoneScopedNC("Creating wait bypass intervals", TRACY_COLOUR);
 
@@ -250,13 +250,14 @@ void IndependentIntervals::insert_consecutive_intervals(const Node n, const Dire
     ZoneScopedC(TRACY_COLOUR);
 
     // Check.
-    DEBUG_ASSERT(n == -1 || map_[n]);
+    // DEBUG_ASSERT(n == -1 || map_[n]);
+    DEBUG_ASSERT(0 <= n.n && n.n < map_.size() && map_[n]);
     DEBUG_ASSERT(0 <= start && start < end);
     DEBUG_ASSERT(end < TIME_MAX);
 
     // Get the list of intervals at node n going in direction d.
-    DEBUG_ASSERT(n >= 0 || d == 4);
-    DEBUG_ASSERT(n * 5 + d >= -1);
+    DEBUG_ASSERT(n.n >= 0 || d == 4);
+    // DEBUG_ASSERT(n * 5 + d >= -1);
     auto& intervals = interval_set_[Edge{n, d}];
 
     // Create the default interval if empty.
@@ -349,49 +350,68 @@ void IndependentIntervals::check_invariants(const Node n, const Direction d)
 }
 #endif
 
+// void IndependentIntervals::print() const
+// {
+//     ZoneScopedC(TRACY_COLOUR);
+
+//     Node last_n = -2;
+//     Size64 last_d = -1;
+//     PRINTLN("--------------------------------------------------------------------------------------"
+//             "--------------------------");
+//     PRINTLN("{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}",
+//             "From N",
+//             "To N",
+//             "From XY",
+//             "To XY",
+//             "Start",
+//             "End",
+//             "Penalty");
+//     for (Node n = -1; n < map_.size(); ++n)
+//         for (Size64 d = (n < 0 ? 4 : 0); d <= Direction::WAIT; ++d)
+//             if (n == -1 || (map_[n] && map_[map_.get_destination(n, static_cast<Direction>(d))]))
+//             {
+//                 auto interval = get_intervals(n, static_cast<Direction>(d));
+//                 if (interval && (interval->next || interval->cost != 0.0))
+//                 {
+//                     const auto dest =
+//                         n >= 0 ? map_.get_destination(n, static_cast<Direction>(d)) : -1;
+//                     if (n != last_n || d != last_d)
+//                     {
+//                         PRINTLN("------------------------------------------------------------------"
+//                                 "----------------------------------------------");
+//                     }
+//                     do
+//                     {
+//                         PRINTLN("{:>16d}{:>16d}{:>16s}{:>16s}{:>16d}{:>16d}{:>16.4f}",
+//                                 n,
+//                                 dest,
+//                                 format_node(n, map_),
+//                                 format_node(dest, map_),
+//                                 interval->start,
+//                                 interval->end,
+//                                 interval->cost);
+//                     } while ((interval = interval->next));
+//                 }
+//             }
+//     PRINTLN("--------------------------------------------------------------------------------------"
+//             "--------------------------");
+// }
+
 void IndependentIntervals::print() const
 {
     ZoneScopedC(TRACY_COLOUR);
 
-    Node last_n = -2;
-    Size64 last_d = -1;
-    PRINTLN("--------------------------------------------------------------------------------------"
-            "--------------------------");
-    PRINTLN("{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}",
-            "From N",
-            "To N",
-            "From XY",
-            "To XY",
-            "Start",
-            "End",
-            "Penalty");
-    for (Node n = -1; n < map_.size(); ++n)
-        for (Size64 d = (n < 0 ? 4 : 0); d <= Direction::WAIT; ++d)
-            if (n == -1 || (map_[n] && map_[map_.get_destination(n, static_cast<Direction>(d))]))
-            {
-                auto interval = get_intervals(n, static_cast<Direction>(d));
-                if (interval && (interval->next || interval->cost != 0.0))
-                {
-                    const auto dest =
-                        n >= 0 ? map_.get_destination(n, static_cast<Direction>(d)) : -1;
-                    if (n != last_n || d != last_d)
-                    {
-                        PRINTLN("------------------------------------------------------------------"
-                                "----------------------------------------------");
-                    }
-                    do
-                    {
-                        PRINTLN("{:>16d}{:>16d}{:>16s}{:>16s}{:>16d}{:>16d}{:>16.4f}",
-                                n,
-                                dest,
-                                format_node(n, map_),
-                                format_node(dest, map_),
-                                interval->start,
-                                interval->end,
-                                interval->cost);
-                    } while ((interval = interval->next));
-                }
-            }
-    PRINTLN("--------------------------------------------------------------------------------------"
-            "--------------------------");
+    for (const auto& [edge, first_interval] : interval_set_)
+    {
+        for (const Interval* interval = first_interval; interval; interval = interval->next)
+        {
+            PRINTLN("Cell {}, orientation {}, direction {}: [{}, {}) cost {}",
+                    edge.n.n,
+                    static_cast<int>(edge.n.orientation),
+                    static_cast<int>(edge.d),
+                    interval->start,
+                    interval->end,
+                    interval->cost);
+        }
+    }
 }

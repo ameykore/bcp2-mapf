@@ -50,7 +50,7 @@ class IndependentIntervals
     }
     const Interval* get_end_intervals() const
     {
-        return get_intervals(-1, static_cast<Direction>(4));
+        return get_intervals(Node{-1, 0}, static_cast<Direction>(4));
     }
     Cost get_finish_time_h(const Time t) const
     {
