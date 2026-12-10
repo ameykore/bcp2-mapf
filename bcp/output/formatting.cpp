@@ -15,7 +15,8 @@ Author: Edward Lam <ed@ed-lam.com>
 
 String format_node(const Node n, const Map& map)
 {
-    return fmt::format("({},{})", map.get_x(n), map.get_y(n));
+    const auto [x, y, z] = map.get_xyz(n.n);
+    return fmt::format("({},{},{})", x, y, z);
 }
 
 String format_nodetime(const NodeTime nt, const Map& map)

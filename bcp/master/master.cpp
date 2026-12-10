@@ -73,8 +73,8 @@ void MasterProblem::add_column(UniquePtr<Variable>&& variable_ptr_input, const C
     // Get the path.
     const auto a = variable.a();
     const auto& path = variable.path();
-    DEBUG_ASSERT(path.front().n == instance_.agents[a].start.n);
-    DEBUG_ASSERT(path.back().n == instance_.agents[a].target.n);
+    DEBUG_ASSERT(path.front().n == instance_.agents[a].start);
+    DEBUG_ASSERT(path.back().n == instance_.agents[a].target);
 
     // Handle small floating point errors.
     if (reduced_cost >= -LENIENT_EPS)
@@ -890,7 +890,7 @@ void MasterProblem::print_paths() const
                 for (; t < path.size() - 1; ++t)
                 {
                     // Get the nodetime and edgetime.
-                    const auto [x, y] = map.get_xy(path[t].n);
+                    const auto [x, y, z] = map.get_xyz(path[t].n.n);
                     const NodeTime nt{path[t].n, t};
                     const EdgeTime et{map.get_undirected_edge(path[t]), t};
 
@@ -929,23 +929,23 @@ void MasterProblem::print_paths() const
                     {
                         fmt::print(fmt::emphasis::bold | fg(fmt::terminal_color::blue),
                                    "{:>10}",
-                                   fmt::format("({},{})", x, y));
+                                   fmt::format("({},{}, {})", x, y, z));
                     }
                     else if (edgetime_is_fractional || prev_edgetime_is_fractional)
                     {
                         fmt::print(fmt::emphasis::bold | fg(fmt::terminal_color::red),
                                    "{:>10}",
-                                   fmt::format("({},{})", x, y));
+                                   fmt::format("({},{}, {})", x, y, z));
                     }
                     else
                     {
-                        fmt::print("{:>10}", fmt::format("({},{})", x, y));
+                        fmt::print("{:>10}", fmt::format("({},{}, {})", x, y, z));
                     }
                     prev_edgetime_is_fractional = edgetime_is_fractional;
                 }
                 {
                     // Get the nodetime.
-                    const auto [x, y] = map.get_xy(path[t].n);
+                    const auto [x, y, z] = map.get_xyz(path[t].n.n);
                     const NodeTime nt{path[t].n, t};
 
                     // Check if fractional.
@@ -969,17 +969,17 @@ void MasterProblem::print_paths() const
                     {
                         fmt::print(fmt::emphasis::bold | fg(fmt::terminal_color::blue),
                                    "{:>10}",
-                                   fmt::format("({},{})", x, y));
+                                   fmt::format("({},{},{})", x, y, z));
                     }
                     else if (prev_edgetime_is_fractional)
                     {
                         fmt::print(fmt::emphasis::bold | fg(fmt::terminal_color::red),
                                    "{:>10}",
-                                   fmt::format("({},{})", x, y));
+                                   fmt::format("({},{},{})", x, y, z));
                     }
                     else
                     {
-                        fmt::print("{:>10}", fmt::format("({},{})", x, y));
+                        fmt::print("{:>10}", fmt::format("({},{},{})", x, y, z));
                     }
                 }
                 PRINTLN("");
