@@ -8,6 +8,7 @@ Author: Edward Lam <ed@ed-lam.com>
 #pragma once
 
 #include "types/basic_types.h"
+#include <compare>
 #include <cstring>
 #include <type_traits>
 
