@@ -82,7 +82,7 @@ Pair<Cost, Vector<Variable*>> SimpleRounding::execute()
 
             // Check if the path is in conflict with paths already selected.
             {
-                NodeTime nt{0, 0};
+                NodeTime nt{Node{0,0}, 0};
                 for (; nt.t < path.size() - 1; ++nt.t)
                 {
                     nt.n = path[nt.t].n;
@@ -114,7 +114,7 @@ Pair<Cost, Vector<Variable*>> SimpleRounding::execute()
 
             // Store nodetimes and edgetimes of the selected path.
             {
-                NodeTime nt{0, 0};
+                NodeTime nt{Node{0,0}, 0};
                 for (; nt.t < path.size() - 1; ++nt.t)
                 {
                     nt.n = path[nt.t].n;
