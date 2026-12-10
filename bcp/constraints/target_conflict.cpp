@@ -39,13 +39,13 @@ void TargetConflictSeparator::separate()
 
     // Find candidates.
     candidates_.clear();
-    for (const auto& [ant, crossing_val] : projection.agent_target_crossing())
+    for (const auto& [ant, crossing_val] : projection.agent_target_crossing()) // HashMap<AgentNodeTime, Real64>
     {
         // Get the agents and values.
         const auto crossing_agent = ant.a;
         const auto target = ant.n;
         const auto t = ant.t;
-        const auto& [finishing_agent, finishing_vals_ptr] = target_finishing.at(target);
+        const auto& [finishing_agent, finishing_vals_ptr] = target_finishing.at(target); // HashMap<Node, Pair<Agent, Vector<Real64>*>>
         const auto& finishing_vals = *finishing_vals_ptr;
         // WARNING: indices in finishing_vals are offset 1 later
 

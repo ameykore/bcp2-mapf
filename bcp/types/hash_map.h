@@ -19,6 +19,14 @@ template <class Key, class Hash = boost::hash<Key>, class KeyEqual = std::equal_
           class Allocator = std::allocator<Key>>
 using HashSet = boost::unordered_flat_set<Key, Hash, KeyEqual, Allocator>;
 
+inline Hash hash_value(const Node& node) noexcept
+{
+    Hash hash = 0; //Hash = size_t
+    boost::hash_combine(hash, node.n);
+    boost::hash_combine(hash, node.orientation);
+    return hash;
+}
+
 inline Hash hash_value(const XYT xyt) noexcept
 {
     return boost::hash<UInt64>()(xyt.id());
