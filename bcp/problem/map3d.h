@@ -31,7 +31,7 @@ class Map3D : public Map {
         {
             return n / (width() * height());
         }
-        inline XYZ get_xyz(const Int32 n) const
+        inline XYZ get_xyz(const Int32 n) const override
         {
             return {get_x(n), get_y(n), get_z(n)};
         }

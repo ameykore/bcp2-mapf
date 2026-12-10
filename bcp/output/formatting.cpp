@@ -137,13 +137,12 @@ void print_solution(const Map& map, const Vector<Variable*>& paths)
         for (Time t = 0; t < path.size(); ++t)
         {
             // Get the nodetime and edgetime.
-            const auto x = map.get_x(path[t].n) - 1;
-            const auto y = map.get_y(path[t].n) - 1;
+            const auto [x, y, z] = map.get_xyz(path[t].n.n);
             const NodeTime nt{path[t].n, t};
             const EdgeTime et{map.get_undirected_edge(path[t]), t};
 
             // Print.
-            fmt::print("{:>11}", fmt::format("({},{})", x, y));
+            fmt::print("{:>11}", fmt::format("({},{},{})", x - 1, y - 1, z - 1));
         }
         PRINTLN("");
     }

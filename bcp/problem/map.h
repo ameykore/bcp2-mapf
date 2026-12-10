@@ -78,6 +78,10 @@ class Map
     {
         return {get_x(n), get_y(n)};
     }
+    virtual XYZ get_xyz(const Int32 n) const
+    {
+        return {get_x(n), get_y(n), 0};
+    }
     inline Node get_north(const Node n) const
     {
         DEBUG_ASSERT(0 <= n.n && n.n < size());
