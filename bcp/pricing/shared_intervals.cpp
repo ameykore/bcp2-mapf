@@ -386,59 +386,78 @@ void SharedIntervals::check_invariants(const Node n, const Direction d)
 }
 #endif
 
+// void SharedIntervals::print() const
+// {
+//     ZoneScopedC(TRACY_COLOUR);
+
+//     Node last_n = -2;
+//     Size64 last_d = -1;
+//     PRINTLN("--------------------------------------------------------------------------------------"
+//             "------------------------------------------");
+//     PRINTLN("{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}",
+//             "From N",
+//             "To N",
+//             "From XY",
+//             "To XY",
+//             "Start",
+//             "End",
+//             "Penalty",
+//             "Shared");
+//     for (Node n = -1; n.n < map_.size(); ++n.n)
+//         for (Size64 d = (n.n < 0 ? 4 : 0); d <= Direction::WAIT; ++d)
+//             if (n.n == -1 || (map_[n] && map_[map_.get_destination(n, static_cast<Direction>(d))]))
+//             {
+//                 auto interval = get_intervals(n, static_cast<Direction>(d));
+//                 if (interval && (interval->next || interval->cost != 0.0))
+//                 {
+//                     const auto dest =
+//                         n.n >= 0 ? map_.get_destination(n, static_cast<Direction>(d)) : -1;
+
+//                     Bool is_shared = true;
+//                     if (auto it = interval_set_.find(Edge{n, static_cast<Direction>(d)});
+//                         it != interval_set_.end())
+//                     {
+//                         is_shared = it->second.is_shared;
+//                     }
+
+//                     if (n != last_n || d != last_d)
+//                     {
+//                         PRINTLN("------------------------------------------------------------------"
+//                                 "--------------------------------------------------------------");
+//                     }
+//                     do
+//                     {
+//                         PRINTLN("{:>16d}{:>16d}{:>16s}{:>16s}{:>16d}{:>16d}{:>16.4f}{:>16}",
+//                                 n,
+//                                 dest,
+//                                 format_node(n, map_),
+//                                 format_node(dest, map_),
+//                                 interval->start,
+//                                 interval->end,
+//                                 interval->cost,
+//                                 is_shared);
+//                     } while ((interval = interval->next));
+//                 }
+//             }
+//     PRINTLN("--------------------------------------------------------------------------------------"
+//             "------------------------------------------");
+// }
 void SharedIntervals::print() const
 {
     ZoneScopedC(TRACY_COLOUR);
 
-    Node last_n = -2;
-    Size64 last_d = -1;
-    PRINTLN("--------------------------------------------------------------------------------------"
-            "------------------------------------------");
-    PRINTLN("{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}{:>16s}",
-            "From N",
-            "To N",
-            "From XY",
-            "To XY",
-            "Start",
-            "End",
-            "Penalty",
-            "Shared");
-    for (Node n = -1; n.n < map_.size(); ++n.n)
-        for (Size64 d = (n.n < 0 ? 4 : 0); d <= Direction::WAIT; ++d)
-            if (n.n == -1 || (map_[n] && map_[map_.get_destination(n, static_cast<Direction>(d))]))
-            {
-                auto interval = get_intervals(n, static_cast<Direction>(d));
-                if (interval && (interval->next || interval->cost != 0.0))
-                {
-                    const auto dest =
-                        n.n >= 0 ? map_.get_destination(n, static_cast<Direction>(d)) : -1;
-
-                    Bool is_shared = true;
-                    if (auto it = interval_set_.find(Edge{n, static_cast<Direction>(d)});
-                        it != interval_set_.end())
-                    {
-                        is_shared = it->second.is_shared;
-                    }
-
-                    if (n != last_n || d != last_d)
-                    {
-                        PRINTLN("------------------------------------------------------------------"
-                                "--------------------------------------------------------------");
-                    }
-                    do
-                    {
-                        PRINTLN("{:>16d}{:>16d}{:>16s}{:>16s}{:>16d}{:>16d}{:>16.4f}{:>16}",
-                                n,
-                                dest,
-                                format_node(n, map_),
-                                format_node(dest, map_),
-                                interval->start,
-                                interval->end,
-                                interval->cost,
-                                is_shared);
-                    } while ((interval = interval->next));
-                }
-            }
-    PRINTLN("--------------------------------------------------------------------------------------"
-            "------------------------------------------");
+    for (const auto& [edge, entry] : interval_set_)
+    {
+        for (const Interval* interval = entry.list; interval; interval = interval->next)
+        {
+            PRINTLN("Cell {}, orientation {}, direction {}: [{}, {}) cost {}, shared {}",
+                    edge.n.n,
+                    static_cast<int>(edge.n.orientation),
+                    static_cast<int>(edge.d),
+                    interval->start,
+                    interval->end,
+                    interval->cost,
+                    entry.is_shared);
+        }
+    }
 }
