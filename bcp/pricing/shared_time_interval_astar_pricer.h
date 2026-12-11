@@ -105,7 +105,7 @@ class SharedTimeIntervalAStarPricer : public PricerBase
     // Add costs for rectangle penalties
     void add_rectangle_penalty_one_agent(const Agent a, const EdgeTime first_entry,
                                          const EdgeTime first_exit, const Time length,
-                                         const Node n_increment, const Cost cost);
+                                         const Int32 n_increment, const Cost cost);
 
     // Solve
     Cost solve();
@@ -115,13 +115,26 @@ class SharedTimeIntervalAStarPricer : public PricerBase
     void clear();
 
     // Functions for penalties
-    auto all_intervals_sets()
+    // auto all_intervals_sets()
+    // {
+    //     return Ranges::views::concat(
+    //         Ranges::subrange(agent_intervals_.begin(), agent_intervals_.end()) |
+    //             Ranges::views::transform([](auto& pair) -> Pair<Agent, SharedIntervals&>
+    //                                      { return {pair.first, *pair.second}; }),
+    //         Ranges::views::single(Pair<Agent, SharedIntervals&>(-1, shared_intervals_)));
+    // }
+    Vector<Pair<Agent, SharedIntervals&>> all_intervals_sets()
     {
-        return Ranges::views::concat(
-            Ranges::subrange(agent_intervals_.begin(), agent_intervals_.end()) |
-                Ranges::views::transform([](auto& pair) -> Pair<Agent, SharedIntervals&>
-                                         { return {pair.first, *pair.second}; }),
-            Ranges::views::single(Pair<Agent, SharedIntervals&>(-1, shared_intervals_)));
+        Vector<Pair<Agent, SharedIntervals&>> sets;
+        sets.reserve(agent_intervals_.size() + 1);
+
+        for (auto& [agent, intervals_ptr] : agent_intervals_)
+        {
+            sets.emplace_back(agent, *intervals_ptr);
+        }
+
+        sets.emplace_back(-1, shared_intervals_);
+        return sets;
     }
     const SharedIntervals& find_intervals_set(const Agent a) const;
     SharedIntervals& copy_intervals_set(const Agent a);

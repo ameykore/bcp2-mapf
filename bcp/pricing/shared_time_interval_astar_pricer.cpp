@@ -670,7 +670,7 @@ template void SharedTimeIntervalAStarPricer::add_once_off_penalty_one_agent<Once
 
 void SharedTimeIntervalAStarPricer::add_rectangle_penalty_one_agent(
     const Agent a, const EdgeTime first_entry, const EdgeTime first_exit, const Time length,
-    const Node n_increment, const Cost cost)
+    const Int32 n_increment, const Cost cost)
 {
     ZoneScopedC(TRACY_COLOUR);
 
@@ -692,7 +692,8 @@ void SharedTimeIntervalAStarPricer::add_rectangle_penalty_one_agent(
     const auto d = first_entry.d;
     for (Time i = 0; i <= length; ++i)
     {
-        const auto n = first_entry.n + i * n_increment;
+        const Node n{first_entry.n.n + i * n_increment, first_entry.n.orientation};
+        // const auto n = first_entry.n + i * n_increment;
         const auto next_n = map_.get_destination(n, d);
         if (map_[n] && map_[next_n])
         {
@@ -702,7 +703,8 @@ void SharedTimeIntervalAStarPricer::add_rectangle_penalty_one_agent(
     }
     for (Time i = 0; i <= length; ++i)
     {
-        const auto n = first_exit.n + i * n_increment;
+        const Node n{first_entry.n.n + i * n_increment, first_entry.n.orientation};
+        // const auto n = first_exit.n + i * n_increment;
         const auto next_n = map_.get_destination(n, d);
         if (map_[n] && map_[next_n])
         {

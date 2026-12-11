@@ -465,7 +465,7 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
                     const auto et = first_ets[num_boundaries_crossed];
                     const auto i = (next_t - 1) - et.t;
                     const auto crossed = (0 <= i && i <= length) &&
-                                         (current_nt.n == et.n + i * n_increment) &&
+                                         (current_nt.n == Node{et.n.n + i * n_increment, et.n.orientation}) &&
                                          (next_t - 1 == et.t + i);
                     if (crossed)
                     {
