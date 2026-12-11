@@ -10,6 +10,8 @@ class Map3D : public Map {
     public:
         using Map::get_destination;
 
+        Map3D() = default;
+        explicit Map3D(const FilePath& map_path);
         Map3D(Position width, Position height, Position elevation);
 
         Position elevation() const
