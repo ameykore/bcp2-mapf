@@ -67,7 +67,7 @@ Map::Map(const FilePath& map_path)
         }
         ASSERT(c == '\n', "Invalid map header");
     }
-    Node n = width + 1; // Start reading into the second row, second column of the grid
+    Int32 n = width + 1; // Start reading into the second row, second column of the grid
     while (true)
     {
         auto c = static_cast<char>(map_file.get());
@@ -91,7 +91,7 @@ Map::Map(const FilePath& map_path)
                 continue;
             case '.':
                 ASSERT(n < size(), "More cells in the map file than its size");
-                set_passable(n);
+                set_passable(Node{n, 0});
                 [[fallthrough]];
             default:
                 n++;
@@ -115,25 +115,25 @@ void Map::resize(const Position width, const Position height)
 
 void Map::set_passable(const Node n)
 {
-    DEBUG_ASSERT(n < size());
-    passable_[n] = true;
+    DEBUG_ASSERT(0 <= n.n && n.n < size());
+    passable_[n.n] = true;
 }
 
 void Map::set_obstacle(const Node n)
 {
-    DEBUG_ASSERT(n < size());
-    passable_[n] = false;
+    DEBUG_ASSERT(0 <= n.n && n.n < size());
+    passable_[n.n] = false;
 }
 
 void Map::print() const
 {
-    for (Node n = 0; n < size(); ++n)
+    for (Int32 n = 0; n < size(); ++n)
     {
         if (n % width() == 0)
         {
             fmt::print("\n");
         }
-        fmt::print("{}", (*this)[n] ? '.' : '@');
+        fmt::print("{}", (*this)[Node{n, 0}] ? '.' : '@');
     }
     fmt::print("\n");
     fflush(stdout);

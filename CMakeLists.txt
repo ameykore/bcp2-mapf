@@ -68,6 +68,7 @@ set(SOURCE_FILES
     bcp/pricing/shared_time_interval_astar.cpp
     bcp/problem/instance.cpp
     bcp/problem/map.cpp
+    bcp/problem/map3d.cpp
     bcp/problem/problem.cpp
     bcp/problem/projection.cpp
     bcp/problem/runtime_tests.cpp
