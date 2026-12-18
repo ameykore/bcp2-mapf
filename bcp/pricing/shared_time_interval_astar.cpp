@@ -163,7 +163,7 @@ void SharedTimeIntervalAStar::generate_start()
         {
             PRINTLN("        Time infeasible at start nt {}, n {}, xyt {}",
                     next_nt.id(),
-                    next_n,
+                    next_n.n,
                     format_nodetime(next_nt, map_));
         }
 #endif
@@ -218,7 +218,7 @@ void SharedTimeIntervalAStar::generate_start()
                     "        Cost infeasible at start nt {}, n {}, xyt {}, f {}, g {}, once-off "
                     "{}, rectangle {}, reservations {}",
                     next_nt.id(),
-                    next_n,
+                    next_n.n,
                     format_nodetime(next_nt, map_),
                     next->f,
                     next->g,
@@ -233,7 +233,7 @@ void SharedTimeIntervalAStar::generate_start()
                     "        Cost infeasible at start nt {}, n {}, xyt {}, g {}, once-off {}, "
                     "rectangle {}, reservations {}, time f {}, time g {}",
                     next_nt.id(),
-                    next_n,
+                    next_n.n,
                     format_nodetime(next_nt, map_),
                     next->g,
                     format_bitset(get_once_off_bitset<feasible>(next), once_off_penalties_->size()),
@@ -264,7 +264,7 @@ void SharedTimeIntervalAStar::generate_start()
                 "        Generated start at nt {}, n {}, xyt {}, f {}, g {}, once-off {}, "
                 "rectangle {}, reservations {}",
                 next_nt.id(),
-                next_n,
+                next_n.n,
                 format_nodetime(next_nt, map_),
                 next->f,
                 next->g,
@@ -278,7 +278,7 @@ void SharedTimeIntervalAStar::generate_start()
                 "        Generated start at nt {}, n {}, xyt {}, g {}, once-off {}, rectangle {}, "
                 "reservations {}, time f {}, time g {}",
                 next_nt.id(),
-                next_n,
+                next_n.n,
                 format_nodetime(next_nt, map_),
                 next->g,
                 format_bitset(get_once_off_bitset<feasible>(next), once_off_penalties_->size()),
@@ -414,7 +414,7 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
             {
                 PRINTLN("        Time infeasible at nt {}, n {}, xyt {}",
                         next_nt.id(),
-                        next_n,
+                        next_n.n,
                         format_nodetime(next_nt, map_));
             }
 #endif
@@ -517,7 +517,7 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
                     PRINTLN("        Cost infeasible nt {}, n {}, xyt {}, f {}, g {}, once-off {}, "
                             "rectangle {}, reservations {}",
                             next_nt.id(),
-                            next_n,
+                            next_n.n,
                             format_nodetime(next_nt, map_),
                             next->f,
                             next->g,
@@ -532,7 +532,7 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
                     PRINTLN("        Cost infeasible nt {}, n {}, xyt {}, g {}, once-off {}, "
                             "rectangle {}, reservations {}, time f {}, time g {}",
                             next_nt.id(),
-                            next_n,
+                            next_n.n,
                             format_nodetime(next_nt, map_),
                             next->g,
                             format_bitset(get_once_off_bitset<feasible>(next),
@@ -583,7 +583,7 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
                         "reservations {}",
                         next ? "Generated" : "Dominated",
                         next_nt.id(),
-                        next_n,
+                        next_n.n,
                         format_nodetime(next_nt, map_),
                         next_copy->f,
                         next_copy->g,
@@ -599,7 +599,7 @@ void SharedTimeIntervalAStar::generate_nodetimes(const Node next_n, const Direct
                         "reservations {}, time f {}, time g {}",
                         next ? "Generated" : "Dominated",
                         next_nt.id(),
-                        next_n,
+                        next_n.n,
                         format_nodetime(next_nt, map_),
                         next_copy->g,
                         format_bitset(get_once_off_bitset<feasible>(next_copy),
@@ -721,7 +721,7 @@ void SharedTimeIntervalAStar::generate_waypoint(Label<feasible>* current)
             {
                 PRINTLN("        Time infeasible at nt {}, n {}, xyt {}",
                         next_nt.id(),
-                        next_n,
+                        next_n.n,
                         format_nodetime(next_nt, map_));
             }
 #endif
@@ -797,7 +797,7 @@ void SharedTimeIntervalAStar::generate_waypoint(Label<feasible>* current)
                     PRINTLN("        Cost infeasible nt {}, n {}, xyt {}, f {}, g {}, once-off {}, "
                             "rectangle {}, reservations {}",
                             next_nt.id(),
-                            next_n,
+                            next_n.n,
                             format_nodetime(next_nt, map_),
                             next->f,
                             next->g,
@@ -812,7 +812,7 @@ void SharedTimeIntervalAStar::generate_waypoint(Label<feasible>* current)
                     PRINTLN("        Cost infeasible nt {}, n {}, xyt {}, g {}, once-off {}, "
                             "rectangle {}, reservations {}, time f {}, time g {}",
                             next_nt.id(),
-                            next_n,
+                            next_n.n,
                             format_nodetime(next_nt, map_),
                             next->g,
                             format_bitset(get_once_off_bitset<feasible>(next),
@@ -862,7 +862,7 @@ void SharedTimeIntervalAStar::generate_waypoint(Label<feasible>* current)
                         "reservations {}",
                         next ? "Generated" : "Dominated",
                         next_nt.id(),
-                        next_n,
+                        next_n.n,
                         format_nodetime(next_nt, map_),
                         next_copy->f,
                         next_copy->g,
@@ -878,7 +878,7 @@ void SharedTimeIntervalAStar::generate_waypoint(Label<feasible>* current)
                         "reservations {}, time f {}, time g {}",
                         next ? "Generated" : "Dominated",
                         next_nt.id(),
-                        next_n,
+                        next_n.n,
                         format_nodetime(next_nt, map_),
                         next_copy->g,
                         format_bitset(get_once_off_bitset<feasible>(next_copy),
@@ -989,7 +989,7 @@ void SharedTimeIntervalAStar::generate_end(Label<feasible>* current)
             {
                 PRINTLN("        Time infeasible at nt {}, n {}, xyt {}",
                         next_nt.id(),
-                        next_nt.n,
+                        next_nt.n.n,
                         format_nodetime(next_nt, map_));
             }
 #endif
@@ -1018,7 +1018,7 @@ void SharedTimeIntervalAStar::generate_end(Label<feasible>* current)
                     PRINTLN("        Cost infeasible at end nt {}, n {}, xyt {}, g {}, once-off "
                             "{}, rectangle {}",
                             next_nt.id(),
-                            next_nt.n,
+                            next_nt.n.n,
                             format_nodetime(next_nt, map_),
                             next->g,
                             format_bitset(get_once_off_bitset<feasible>(next),
@@ -1031,7 +1031,7 @@ void SharedTimeIntervalAStar::generate_end(Label<feasible>* current)
                     PRINTLN("        Cost infeasible at end nt {}, n {}, xyt {}, g {}, once-off "
                             "{}, rectangle {}, time g {}",
                             next_nt.id(),
-                            next_nt.n,
+                            next_nt.n.n,
                             format_nodetime(next_nt, map_),
                             next->g,
                             format_bitset(get_once_off_bitset<feasible>(next),
@@ -1075,7 +1075,7 @@ void SharedTimeIntervalAStar::generate_end(Label<feasible>* current)
                 PRINTLN("        {} at end nt {}, n {}, xyt {}, g {}, once-off {}, rectangle {}",
                         next ? "Generated" : "Dominated",
                         next_nt.id(),
-                        next_nt.n,
+                        next_nt.n.n,
                         format_nodetime(next_nt, map_),
                         next_copy->g,
                         format_bitset(get_once_off_bitset<feasible>(next_copy),
@@ -1089,7 +1089,7 @@ void SharedTimeIntervalAStar::generate_end(Label<feasible>* current)
                         "time g {}",
                         next ? "Generated" : "Dominated",
                         next_nt.id(),
-                        next_nt.n,
+                        next_nt.n.n,
                         format_nodetime(next_nt, map_),
                         next_copy->g,
                         format_bitset(get_once_off_bitset<feasible>(next_copy),
@@ -1538,9 +1538,9 @@ void SharedTimeIntervalAStar::add_path(Label<feasible>* end)
             DEBUG_ASSERT(map_[path[t].n]);
             DEBUG_ASSERT(map_.get_destination(path[t]) == path[t + 1].n);
 
-            const auto [x1, y1] = map_.get_xy(path[t].n);
-            const auto [x2, y2] = map_.get_xy(path[t + 1].n);
-            DEBUG_ASSERT(std::abs(x2 - x1) + std::abs(y2 - y2) <= 1);
+            const auto [x1, y1, z1] = map_.get_xyz(path[t].n.n);
+            const auto [x2, y2, z2] = map_.get_xyz(path[t + 1].n.n);
+            DEBUG_ASSERT(std::abs(x2 - x1) + std::abs(y2 - y1) <= 1 && std::abs(z2 - z1) <= 1);
         }
 #endif
 
@@ -1759,7 +1759,7 @@ Cost SharedTimeIntervalAStar::solve(const Agent a, Vector<NodeTime>& waypoints,
                         PRINTLN("    Popped nt {}, n {}, xyt {}, f {}, g {}, once-off {}, "
                                 "rectangle {}, reservations {}",
                                 nt.id(),
-                                nt.n,
+                                nt.n.n,
                                 format_nodetime(nt, map_),
                                 current->f,
                                 current->g,
@@ -1774,7 +1774,7 @@ Cost SharedTimeIntervalAStar::solve(const Agent a, Vector<NodeTime>& waypoints,
                         PRINTLN("    Popped nt {}, n {}, xyt {}, g {}, once-off {}, rectangle {}, "
                                 "reservations {}, time f {}, time g {}",
                                 nt.id(),
-                                nt.n,
+                                nt.n.n,
                                 format_nodetime(nt, map_),
                                 current->g,
                                 format_bitset(get_once_off_bitset<feasible>(current),
@@ -1842,7 +1842,7 @@ Cost SharedTimeIntervalAStar::solve(const Agent a, Vector<NodeTime>& waypoints,
                         PRINTLN("    Popped nt {}, n {}, xyt {}, f {}, g {}, once-off {}, "
                                 "rectangle {}, reservations {}",
                                 nt.id(),
-                                nt.n,
+                                nt.n.n,
                                 format_nodetime(nt, map_),
                                 current->f,
                                 current->g,
@@ -1857,7 +1857,7 @@ Cost SharedTimeIntervalAStar::solve(const Agent a, Vector<NodeTime>& waypoints,
                         PRINTLN("    Popped nt {}, n {}, xyt {}, g {}, once-off {}, rectangle {}, "
                                 "reservations {}, time f {}, time g {}",
                                 nt.id(),
-                                nt.n,
+                                nt.n.n,
                                 format_nodetime(nt, map_),
                                 current->g,
                                 format_bitset(get_once_off_bitset<feasible>(current),

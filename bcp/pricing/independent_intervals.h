@@ -40,7 +40,7 @@ class IndependentIntervals
     // Getters
     const Interval* get_intervals(const Node n, const Direction d) const
     {
-        DEBUG_ASSERT(n == -1 || map_[map_.get_destination(Edge{n, d})]);
+        DEBUG_ASSERT(n.n == -1 || map_[map_.get_destination(Edge{n, d})]);
         const Interval* intervals = &default_interval_;
         if (auto it = interval_set_.find(Edge{n, d}); it != interval_set_.end())
         {

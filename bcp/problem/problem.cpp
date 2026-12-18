@@ -777,7 +777,7 @@ void Problem::check_solution(const Vector<Variable*>& solution, const Cost cost)
     HashMap<Node, Time> target_blocked;
     for (Agent a = 0; a < A; ++a)
     {
-        const auto target = instance_.agents[a].target.n;
+        const auto target = instance_.agents[a].target;
         target_blocked[target] = TIME_MAX;
         target_crossed[target] = -1;
     }
@@ -785,20 +785,20 @@ void Problem::check_solution(const Vector<Variable*>& solution, const Cost cost)
     {
         // Check the start and target.
         const auto& path = solution[a]->path();
-        ASSERT(path.front().n == instance_.agents[a].start.n,
+        ASSERT(path.front().n == instance_.agents[a].start,
                "The path for agent {} starts at {} but its starting location is {}",
                a,
                format_node(path.front().n, map),
-               format_node(instance_.agents[a].start.n, map));
-        ASSERT(path.back().n == instance_.agents[a].target.n,
+               format_node(instance_.agents[a].start, map));
+        ASSERT(path.back().n == instance_.agents[a].target,
                "The path for agent {} ends at {} but its target location is {}",
                a,
                format_node(path.back().n, map),
-               format_node(instance_.agents[a].target.n, map));
+               format_node(instance_.agents[a].target, map));
 
         // Check if the path is in conflict with paths already selected.
         {
-            NodeTime nt{0, 0};
+            NodeTime nt{path.front().n, 0};
             for (; nt.t < path.size() - 1; ++nt.t)
             {
                 nt.n = path[nt.t].n;
@@ -834,7 +834,7 @@ void Problem::check_solution(const Vector<Variable*>& solution, const Cost cost)
 
         // Store nodetimes and edgetimes of the selected path.
         {
-            NodeTime nt{0, 0};
+            NodeTime nt{path.front().n, 0};
             for (; nt.t < path.size() - 1; ++nt.t)
             {
                 nt.n = path[nt.t].n;
