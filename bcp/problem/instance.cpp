@@ -14,6 +14,12 @@ Author: Edward Lam <ed@ed-lam.com>
 #include <regex>
 #include <sstream>
 
+static Node make_agent_node(const Map3D& map, Position x, Position y, Position z = 0, UInt8 orientation = 0)
+{
+    // Add padding.
+    return Node{map.get_n(x + 1, y + 1, z + 1), orientation};
+}
+
 Instance::Instance(const FilePath& scenario_path_, const Agent agent_limit_) :
     name(scenario_path_.filename().stem().string()),
     scenario_path(scenario_path_),
@@ -38,10 +44,12 @@ Instance::Instance(const FilePath& scenario_path_, const Agent agent_limit_) :
     Position agent_map_height;
     Position start_x;
     Position start_y;
+    Position start_z = 0;
+    UInt8 start_orientation = 0;
     Position target_x;
     Position target_y;
-    Position start_z;
-    Position target_z = 1;
+    Position target_z = 0;
+    UInt8 target_orientation = 0;
     Real64 tmp;
     String first_agent_map_path;
     while (num_agents() < agent_limit && scenario_file >> tmp >> agent_map_path >>
@@ -51,12 +59,12 @@ Instance::Instance(const FilePath& scenario_path_, const Agent agent_limit_) :
         // Add padding.
         agent_map_width += 2;
         agent_map_height += 2;
-        start_x++;
-        start_y++;
-        start_z++;
-        target_x++;
-        target_y++;
-        target_z++;
+        // start_x++;
+        // start_y++;
+        // start_z++;
+        // target_x++;
+        // target_y++;
+        // target_z++;
 
         // Read map.
         if (map.empty())
@@ -74,15 +82,34 @@ Instance::Instance(const FilePath& scenario_path_, const Agent agent_limit_) :
         // Store the agent.
         const auto a = num_agents();
         auto& [start, target] = agents.emplace_back();
-        start = Node{map.get_n(start_x, start_y, start_z), 0};
-        target = Node{map.get_n(target_x, target_y, target_z), 0};
+        // start = Node{map.get_n(start_x, start_y, start_z), 0};
+        // target = Node{map.get_n(target_x, target_y, target_z), 0};
+        start = make_agent_node(map, start_x, start_y, start_z, start_orientation);
+        target = make_agent_node(map, target_x, target_y, target_z, target_orientation);
         ASSERT(agent_map_path == first_agent_map_path, "Agent {} uses a different map", a);
+        const auto [x, y, z] = map.get_xyz(start.n);
+
+        PRINTLN("Agent {}", a);
+        PRINTLN("Stored coordinates ({}, {}, {})", x, y, z);
+        PRINTLN("Node ID {}", start.n);
+        PRINTLN("Map size {}", map.size());
+        PRINTLN("Map width {}", map.width());
+        PRINTLN("Map height {}", map.height());
+        PRINTLN("Map elevation {}", map.elevation());
+
+        if (start.n >= 0 && start.n < map.size())
+        {
+            PRINTLN("Passable {}", map[start]);
+        }
         ASSERT(agent_map_width == map.width(),
                "Map width of agent {} does not match actual map size",
                a);
         ASSERT(agent_map_height == map.height(),
                "Map height of agent {} does not match actual map size",
                a);
+        PRINTLN("Agent {} start ({}, {}, {}) target ({}, {}, {})",
+                a, start_x, start_y, start_z,
+                target_x, target_y, target_z);
         ASSERT(start.n < map.size() && map[start], "Agent {} starts at an obstacle", a);
         ASSERT(target.n < map.size() && map[target], "Agent {} ends at an obstacle", a);
     }

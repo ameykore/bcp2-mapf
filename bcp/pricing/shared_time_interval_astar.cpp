@@ -1226,6 +1226,10 @@ void SharedTimeIntervalAStar::expand(Label<feasible>* current)
 
     // Rotation keeps the cell and changes orientation through get_destination().
     const Node rotated = map.get_destination(current_n, Direction::ROTATE);
+    PRINTLN("Rotation candidate at time {} from cell {} orientation {} to cell {} orientation {}",
+        current_nt.t,
+        current_n.n, static_cast<int>(current_n.orientation),
+        rotated.n, static_cast<int>(rotated.orientation));
 
     generate_nodetimes<feasible, towards_end>(
         rotated, Direction::ROTATE, current);
