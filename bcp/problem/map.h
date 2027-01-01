@@ -217,6 +217,25 @@ class Map
             {
                 return Direction::WEST;
             }
+
+            case Direction::NORTH_UP:
+                return Direction::SOUTH_DOWN;
+            case Direction::SOUTH_UP:
+                return Direction::NORTH_DOWN;
+            case Direction::WEST_UP:
+                return Direction::EAST_DOWN;
+            case Direction::EAST_UP:
+                return Direction::WEST_DOWN;
+
+            case Direction::NORTH_DOWN:
+                return Direction::SOUTH_UP;
+            case Direction::SOUTH_DOWN:
+                return Direction::NORTH_UP;
+            case Direction::WEST_DOWN:
+                return Direction::EAST_UP;
+            case Direction::EAST_DOWN:
+                return Direction::WEST_UP;
+
             default:
             {
                 return d;
@@ -225,29 +244,12 @@ class Map
     }
     inline Edge get_opposite_edge(const Edge e) const
     {
-        switch (e.d)
-        {
-            case (Direction::NORTH):
-            {
-                return Edge(get_north(e.n), Direction::SOUTH);
-            }
-            case (Direction::SOUTH):
-            {
-                return Edge(get_south(e.n), Direction::NORTH);
-            }
-            case (Direction::WEST):
-            {
-                return Edge(get_west(e.n), Direction::EAST);
-            }
-            case (Direction::EAST):
-            {
-                return Edge(get_east(e.n), Direction::WEST);
-            }
-            default:
-            {
-                return e;
-            }
-        }
+        if (e.d == Direction::INVALID)
+            return e;
+        
+        const Node destination = get_destination(e.n, e.d);
+        const Direction opposite_direction = get_opposite_direction(e.d);
+        return Edge{destination, opposite_direction};
     }
 
     // Setters

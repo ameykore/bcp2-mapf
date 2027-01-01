@@ -43,7 +43,12 @@ void EdgeTimeConflictSeparator::separate()
     candidates_.clear();
     for (const auto& [et1, val12] : projection.summed_undirected_edgetimes())
     {
-        DEBUG_ASSERT(et1.d == Direction::NORTH || et1.d == Direction::WEST);
+        DEBUG_ASSERT(et1.d == Direction::NORTH ||
+             et1.d == Direction::WEST ||
+             et1.d == Direction::NORTH_UP ||
+             et1.d == Direction::WEST_UP ||
+             et1.d == Direction::NORTH_DOWN ||
+             et1.d == Direction::WEST_DOWN);
         if (is_gt(val12, 1.0))
         {
             candidates_.push_back({val12, uniform_(rng_), et1});
