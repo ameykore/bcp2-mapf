@@ -9,4 +9,4 @@ build/
 gurobi.log
 CMakePresets.json
 compile_commands.json
-tracy/
+tracy//build-old/
