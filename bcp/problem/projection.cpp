@@ -177,7 +177,7 @@ void Projection::compute()
                 summed_nodetimes_[nt] += val;
             }
             for (const auto& [et, val] : agent_edgetimes_[a])
-                if (et.d != Direction::WAIT)
+                if (et.d != Direction::WAIT && et.d != Direction::ROTATE)
                 {
                     const EdgeTime undirected_et{map.get_undirected_edge(et.e()), et.t};
                     summed_undirected_edgetimes_[undirected_et] += val;
