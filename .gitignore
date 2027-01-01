@@ -4,7 +4,7 @@
 **/.DS_Store
 build/
 /build-debug/
-build-old/
+/build-old/
 /build.log
 gurobi.log
 CMakePresets.json
