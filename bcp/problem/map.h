@@ -183,18 +183,21 @@ class Map
     {
         switch (e.d)
         {
-            case (Direction::EAST):
-            {
-                return Edge(get_east(e.n), Direction::WEST);
-            }
-            case (Direction::SOUTH):
-            {
-                return Edge(get_south(e.n), Direction::NORTH);
-            }
+            case Direction::EAST:
+                return get_opposite_edge(e);
+            case Direction::SOUTH:
+                return get_opposite_edge(e);
+            case Direction::EAST_UP:
+                return get_opposite_edge(e);
+            case Direction::SOUTH_UP:
+                return get_opposite_edge(e);
+            case Direction::EAST_DOWN:
+                return get_opposite_edge(e);
+            case Direction::SOUTH_DOWN:
+                return get_opposite_edge(e);
+
             default:
-            {
                 return e;
-            }
         }
     }
     static inline Direction get_opposite_direction(const Direction d)
